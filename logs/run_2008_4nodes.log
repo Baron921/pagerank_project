@@ -1,0 +1,558 @@
+Job [d9bb2c9fbef34042b865983d85b3710f] submitted.
+Waiting for job output...
+26/12/08 04:00:29 INFO SparkEnv: Registering MapOutputTracker
+26/12/08 04:00:30 INFO SparkEnv: Registering BlockManagerMaster
+26/12/08 04:00:30 INFO SparkEnv: Registering BlockManagerMasterHeartbeat
+26/12/08 04:00:30 INFO SparkEnv: Registering OutputCommitCoordinator
+26/12/08 04:00:31 INFO MetricsConfig: Loaded properties from hadoop-metrics2.properties
+26/12/08 04:00:31 INFO MetricsSystemImpl: Scheduled Metric snapshot period at 10 second(s).
+26/12/08 04:00:31 INFO MetricsSystemImpl: google-hadoop-file-system metrics system started
+26/12/08 04:00:31 INFO DataprocSparkPlugin: Registered 188 driver metrics
+26/12/08 04:00:32 INFO DefaultNoHARMFailoverProxyProvider: Connecting to ResourceManager at cluster-2008-4nodes-m.europe-west1-b.c.pagerank-flo-2026.internal./10.132.0.27:8032
+26/12/08 04:00:32 INFO AHSProxy: Connecting to Application History server at cluster-2008-4nodes-m.europe-west1-b.c.pagerank-flo-2026.internal./10.132.0.27:10200
+26/12/08 04:00:33 INFO Configuration: resource-types.xml not found
+26/12/08 04:00:33 INFO ResourceUtils: Unable to find 'resource-types.xml'.
+26/12/08 04:00:34 INFO YarnClientImpl: Submitted application application_1796701986602_0002
+26/12/08 04:00:35 INFO DefaultNoHARMFailoverProxyProvider: Connecting to ResourceManager at cluster-2008-4nodes-m.europe-west1-b.c.pagerank-flo-2026.internal./10.132.0.27:8030
+26/12/08 04:00:37 INFO GoogleCloudStorageImpl: Ignoring exception of type GoogleJsonResponseException; verified object already exists with desired state.
+26/12/08 04:00:38 INFO GoogleHadoopOutputStream: hflush(): No-op due to rate limit (RateLimiter[stableRate=0.2qps]): readers will *not* yet see flushed data for gs://dataproc-temp-europe-west1-654656235697-zaezbgig/eb618348-963e-4bc2-b356-577941c62cc4/spark-job-history/application_1796701986602_0002.inprogress [CONTEXT ratelimit_period="1 MINUTES" ]
+>>> Préparation du graphe (gs://pagerank-flo-2026/parquet_2008_full, partitions=64)...
+26/12/08 04:00:47 WARN SimpleTableFunctionRegistry: The function read_files replaced a previously registered function.
+26/12/08 04:00:49 WARN SimpleTableFunctionRegistry: The function read_files replaced a previously registered function.
+Graphe prêt : N = 3,676,126 pages | E = 50,270,571 liens | Préparation = 69.64 s
+
+>>> Calcul du PageRank classique...
+26/12/08 04:01:57 WARN SimpleTableFunctionRegistry: The function read_files replaced a previously registered function.
+  Itération 01/20 terminée en 13.74 s (D = 0.055604)
+
+=== PLAN D'EXÉCUTION D'UNE ITÉRATION (1 seul Exchange attendu) ===
+== Physical Plan ==
+* Project (53)
++- * SortMergeJoin LeftOuter (52)
+   :- InMemoryTableScan (1)
+   :     +- InMemoryRelation (2)
+   :           +- * Project (25)
+   :              +- InMemoryTableScan (3)
+   :                    +- InMemoryRelation (4)
+   :                          +- * Project (24)
+   :                             +- * SortMergeJoin LeftOuter (23)
+   :                                :- * Sort (15)
+   :                                :  +- * HashAggregate (14)
+   :                                :     +- Exchange (13)
+   :                                :        +- * HashAggregate (12)
+   :                                :           +- Union (11)
+   :                                :              :- * Project (7)
+   :                                :              :  +- * ColumnarToRow (6)
+   :                                :              :     +- Scan parquet  (5)
+   :                                :              +- * Project (10)
+   :                                :                 +- * ColumnarToRow (9)
+   :                                :                    +- Scan parquet  (8)
+   :                                +- * Sort (22)
+   :                                   +- * HashAggregate (21)
+   :                                      +- Exchange (20)
+   :                                         +- * HashAggregate (19)
+   :                                            +- * Filter (18)
+   :                                               +- * ColumnarToRow (17)
+   :                                                  +- Scan parquet  (16)
+   +- * Sort (51)
+      +- * HashAggregate (50)
+         +- Exchange (49)
+            +- * HashAggregate (48)
+               +- * Project (47)
+                  +- * SortMergeJoin Inner (46)
+                     :- * Filter (42)
+                     :  +- InMemoryTableScan (26)
+                     :        +- InMemoryRelation (27)
+                     :              +- * Project (41)
+                     :                 +- * SortMergeJoin Inner (40)
+                     :                    :- * Sort (32)
+                     :                    :  +- Exchange (31)
+                     :                    :     +- * Filter (30)
+                     :                    :        +- * ColumnarToRow (29)
+                     :                    :           +- Scan parquet  (28)
+                     :                    +- * Sort (39)
+                     :                       +- * HashAggregate (38)
+                     :                          +- Exchange (37)
+                     :                             +- * HashAggregate (36)
+                     :                                +- * Filter (35)
+                     :                                   +- * ColumnarToRow (34)
+                     :                                      +- Scan parquet  (33)
+                     +- * Project (45)
+                        +- * Filter (44)
+                           +- * Scan ExistingRDD (43)
+
+
+(1) InMemoryTableScan
+Output [3]: [page_id#8, is_dangling#56, v#269]
+Arguments: [page_id#8, is_dangling#56, v#269]
+
+(2) InMemoryRelation
+Arguments: [page_id#8, is_dangling#56, v#269], CachedRDDBuilder(org.apache.spark.sql.execution.columnar.DefaultCachedBatchSerializer@4fbe8b84,StorageLevel(disk, memory, 1 replicas),*(1) Project [page_id#8, is_dangling#56, 2.7202549640572714E-7 AS v#269]
++- InMemoryTableScan [is_dangling#56, page_id#8]
+      +- InMemoryRelation [page_id#8, is_dangling#56], StorageLevel(disk, memory, 1 replicas)
+            +- *(7) Project [page_id#8, isnull(out_deg#20L) AS is_dangling#56]
+               +- *(7) SortMergeJoin [page_id#8], [src#47], LeftOuter
+                  :- *(4) Sort [page_id#8 ASC NULLS FIRST], false, 0
+                  :  +- *(4) HashAggregate(keys=[page_id#8], functions=[], output=[page_id#8])
+                  :     +- Exchange hashpartitioning(page_id#8, 64), ENSURE_REQUIREMENTS, [plan_id=196]
+                  :        +- *(3) HashAggregate(keys=[page_id#8], functions=[], output=[page_id#8])
+                  :           +- Union
+                  :              :- *(1) Project [src#0 AS page_id#8]
+                  :              :  +- *(1) ColumnarToRow
+                  :              :     +- FileScan parquet [src#0] Batched: true, DataFilters: [], Format: Parquet, Location: InMemoryFileIndex(1 paths)[gs://pagerank-flo-2026/parquet_2008_full/edges], PartitionFilters: [], PushedFilters: [], ReadSchema: struct<src:int>
+                  :              +- *(2) Project [dst#14 AS page_id#11]
+                  :                 +- *(2) ColumnarToRow
+                  :                    +- FileScan parquet [dst#14] Batched: true, DataFilters: [], Format: Parquet, Location: InMemoryFileIndex(1 paths)[gs://pagerank-flo-2026/parquet_2008_full/edges], PartitionFilters: [], PushedFilters: [], ReadSchema: struct<dst:int>
+                  +- *(6) Sort [src#47 ASC NULLS FIRST], false, 0
+                     +- *(6) HashAggregate(keys=[src#47], functions=[count(dst#48)], output=[src#47, out_deg#20L])
+                        +- Exchange hashpartitioning(src#47, 64), ENSURE_REQUIREMENTS, [plan_id=207]
+                           +- *(5) HashAggregate(keys=[src#47], functions=[partial_count(dst#48)], output=[src#47, count#60L])
+                              +- *(5) Filter isnotnull(src#47)
+                                 +- *(5) ColumnarToRow
+                                    +- FileScan parquet [src#47,dst#48] Batched: true, DataFilters: [isnotnull(src#47)], Format: Parquet, Location: InMemoryFileIndex(1 paths)[gs://pagerank-flo-2026/parquet_2008_full/edges], PartitionFilters: [], PushedFilters: [IsNotNull(src)], ReadSchema: struct<src:int,dst:int>
+,None)
+
+(3) InMemoryTableScan
+Output [2]: [is_dangling#56, page_id#8]
+Arguments: [is_dangling#56, page_id#8]
+
+(4) InMemoryRelation
+Arguments: [page_id#8, is_dangling#56], CachedRDDBuilder(org.apache.spark.sql.execution.columnar.DefaultCachedBatchSerializer@4fbe8b84,StorageLevel(disk, memory, 1 replicas),*(7) Project [page_id#8, isnull(out_deg#20L) AS is_dangling#56]
++- *(7) SortMergeJoin [page_id#8], [src#47], LeftOuter
+   :- *(4) Sort [page_id#8 ASC NULLS FIRST], false, 0
+   :  +- *(4) HashAggregate(keys=[page_id#8], functions=[], output=[page_id#8])
+   :     +- Exchange hashpartitioning(page_id#8, 64), ENSURE_REQUIREMENTS, [plan_id=196]
+   :        +- *(3) HashAggregate(keys=[page_id#8], functions=[], output=[page_id#8])
+   :           +- Union
+   :              :- *(1) Project [src#0 AS page_id#8]
+   :              :  +- *(1) ColumnarToRow
+   :              :     +- FileScan parquet [src#0] Batched: true, DataFilters: [], Format: Parquet, Location: InMemoryFileIndex(1 paths)[gs://pagerank-flo-2026/parquet_2008_full/edges], PartitionFilters: [], PushedFilters: [], ReadSchema: struct<src:int>
+   :              +- *(2) Project [dst#14 AS page_id#11]
+   :                 +- *(2) ColumnarToRow
+   :                    +- FileScan parquet [dst#14] Batched: true, DataFilters: [], Format: Parquet, Location: InMemoryFileIndex(1 paths)[gs://pagerank-flo-2026/parquet_2008_full/edges], PartitionFilters: [], PushedFilters: [], ReadSchema: struct<dst:int>
+   +- *(6) Sort [src#47 ASC NULLS FIRST], false, 0
+      +- *(6) HashAggregate(keys=[src#47], functions=[count(dst#48)], output=[src#47, out_deg#20L])
+         +- Exchange hashpartitioning(src#47, 64), ENSURE_REQUIREMENTS, [plan_id=207]
+            +- *(5) HashAggregate(keys=[src#47], functions=[partial_count(dst#48)], output=[src#47, count#60L])
+               +- *(5) Filter isnotnull(src#47)
+                  +- *(5) ColumnarToRow
+                     +- FileScan parquet [src#47,dst#48] Batched: true, DataFilters: [isnotnull(src#47)], Format: Parquet, Location: InMemoryFileIndex(1 paths)[gs://pagerank-flo-2026/parquet_2008_full/edges], PartitionFilters: [], PushedFilters: [IsNotNull(src)], ReadSchema: struct<src:int,dst:int>
+,None)
+
+(5) Scan parquet 
+Output [1]: [src#0]
+Batched: true
+Location: InMemoryFileIndex [gs://pagerank-flo-2026/parquet_2008_full/edges]
+ReadSchema: struct<src:int>
+
+(6) ColumnarToRow [codegen id : 1]
+Input [1]: [src#0]
+
+(7) Project [codegen id : 1]
+Output [1]: [src#0 AS page_id#8]
+Input [1]: [src#0]
+
+(8) Scan parquet 
+Output [1]: [dst#14]
+Batched: true
+Location: InMemoryFileIndex [gs://pagerank-flo-2026/parquet_2008_full/edges]
+ReadSchema: struct<dst:int>
+
+(9) ColumnarToRow [codegen id : 2]
+Input [1]: [dst#14]
+
+(10) Project [codegen id : 2]
+Output [1]: [dst#14 AS page_id#11]
+Input [1]: [dst#14]
+
+(11) Union
+
+(12) HashAggregate [codegen id : 3]
+Input [1]: [page_id#8]
+Keys [1]: [page_id#8]
+Functions: []
+Aggregate Attributes: []
+Results [1]: [page_id#8]
+
+(13) Exchange
+Input [1]: [page_id#8]
+Arguments: hashpartitioning(page_id#8, 64), ENSURE_REQUIREMENTS, [plan_id=196]
+
+(14) HashAggregate [codegen id : 4]
+Input [1]: [page_id#8]
+Keys [1]: [page_id#8]
+Functions: []
+Aggregate Attributes: []
+Results [1]: [page_id#8]
+
+(15) Sort [codegen id : 4]
+Input [1]: [page_id#8]
+Arguments: [page_id#8 ASC NULLS FIRST], false, 0
+
+(16) Scan parquet 
+Output [2]: [src#47, dst#48]
+Batched: true
+Location: InMemoryFileIndex [gs://pagerank-flo-2026/parquet_2008_full/edges]
+PushedFilters: [IsNotNull(src)]
+ReadSchema: struct<src:int,dst:int>
+
+(17) ColumnarToRow [codegen id : 5]
+Input [2]: [src#47, dst#48]
+
+(18) Filter [codegen id : 5]
+Input [2]: [src#47, dst#48]
+Condition : isnotnull(src#47)
+
+(19) HashAggregate [codegen id : 5]
+Input [2]: [src#47, dst#48]
+Keys [1]: [src#47]
+Functions [1]: [partial_count(dst#48)]
+Aggregate Attributes [1]: [count#59L]
+Results [2]: [src#47, count#60L]
+
+(20) Exchange
+Input [2]: [src#47, count#60L]
+Arguments: hashpartitioning(src#47, 64), ENSURE_REQUIREMENTS, [plan_id=207]
+
+(21) HashAggregate [codegen id : 6]
+Input [2]: [src#47, count#60L]
+Keys [1]: [src#47]
+Functions [1]: [count(dst#48)]
+Aggregate Attributes [1]: [count(dst#48)#19L]
+Results [2]: [src#47, count(dst#48)#19L AS out_deg#20L]
+
+(22) Sort [codegen id : 6]
+Input [2]: [src#47, out_deg#20L]
+Arguments: [src#47 ASC NULLS FIRST], false, 0
+
+(23) SortMergeJoin [codegen id : 7]
+Left keys [1]: [page_id#8]
+Right keys [1]: [src#47]
+Join type: LeftOuter
+Join condition: None
+
+(24) Project [codegen id : 7]
+Output [2]: [page_id#8, isnull(out_deg#20L) AS is_dangling#56]
+Input [3]: [page_id#8, src#47, out_deg#20L]
+
+(25) Project [codegen id : 1]
+Output [3]: [page_id#8, is_dangling#56, 2.7202549640572714E-7 AS v#269]
+Input [2]: [is_dangling#56, page_id#8]
+
+(26) InMemoryTableScan
+Output [3]: [src#692, dst#693, out_deg#20L]
+Arguments: [src#692, dst#693, out_deg#20L], [isnotnull(src#692), isnotnull(dst#693)]
+
+(27) InMemoryRelation
+Arguments: [src#692, dst#693, out_deg#20L], CachedRDDBuilder(org.apache.spark.sql.execution.columnar.DefaultCachedBatchSerializer@4fbe8b84,StorageLevel(disk, memory, 1 replicas),*(5) Project [src#0, dst#1, out_deg#20L]
++- *(5) SortMergeJoin [src#0], [src#23], Inner
+   :- *(2) Sort [src#0 ASC NULLS FIRST], false, 0
+   :  +- Exchange hashpartitioning(src#0, 64), ENSURE_REQUIREMENTS, [plan_id=65]
+   :     +- *(1) Filter isnotnull(src#0)
+   :        +- *(1) ColumnarToRow
+   :           +- FileScan parquet [src#0,dst#1] Batched: true, DataFilters: [isnotnull(src#0)], Format: Parquet, Location: InMemoryFileIndex(1 paths)[gs://pagerank-flo-2026/parquet_2008_full/edges], PartitionFilters: [], PushedFilters: [IsNotNull(src)], ReadSchema: struct<src:int,dst:int>
+   +- *(4) Sort [src#23 ASC NULLS FIRST], false, 0
+      +- *(4) HashAggregate(keys=[src#23], functions=[count(dst#24)], output=[src#23, out_deg#20L])
+         +- Exchange hashpartitioning(src#23, 64), ENSURE_REQUIREMENTS, [plan_id=75]
+            +- *(3) HashAggregate(keys=[src#23], functions=[partial_count(dst#24)], output=[src#23, count#30L])
+               +- *(3) Filter isnotnull(src#23)
+                  +- *(3) ColumnarToRow
+                     +- FileScan parquet [src#23,dst#24] Batched: true, DataFilters: [isnotnull(src#23)], Format: Parquet, Location: InMemoryFileIndex(1 paths)[gs://pagerank-flo-2026/parquet_2008_full/edges], PartitionFilters: [], PushedFilters: [IsNotNull(src)], ReadSchema: struct<src:int,dst:int>
+,None)
+
+(28) Scan parquet 
+Output [2]: [src#0, dst#1]
+Batched: true
+Location: InMemoryFileIndex [gs://pagerank-flo-2026/parquet_2008_full/edges]
+PushedFilters: [IsNotNull(src)]
+ReadSchema: struct<src:int,dst:int>
+
+(29) ColumnarToRow [codegen id : 1]
+Input [2]: [src#0, dst#1]
+
+(30) Filter [codegen id : 1]
+Input [2]: [src#0, dst#1]
+Condition : isnotnull(src#0)
+
+(31) Exchange
+Input [2]: [src#0, dst#1]
+Arguments: hashpartitioning(src#0, 64), ENSURE_REQUIREMENTS, [plan_id=65]
+
+(32) Sort [codegen id : 2]
+Input [2]: [src#0, dst#1]
+Arguments: [src#0 ASC NULLS FIRST], false, 0
+
+(33) Scan parquet 
+Output [2]: [src#23, dst#24]
+Batched: true
+Location: InMemoryFileIndex [gs://pagerank-flo-2026/parquet_2008_full/edges]
+PushedFilters: [IsNotNull(src)]
+ReadSchema: struct<src:int,dst:int>
+
+(34) ColumnarToRow [codegen id : 3]
+Input [2]: [src#23, dst#24]
+
+(35) Filter [codegen id : 3]
+Input [2]: [src#23, dst#24]
+Condition : isnotnull(src#23)
+
+(36) HashAggregate [codegen id : 3]
+Input [2]: [src#23, dst#24]
+Keys [1]: [src#23]
+Functions [1]: [partial_count(dst#24)]
+Aggregate Attributes [1]: [count#29L]
+Results [2]: [src#23, count#30L]
+
+(37) Exchange
+Input [2]: [src#23, count#30L]
+Arguments: hashpartitioning(src#23, 64), ENSURE_REQUIREMENTS, [plan_id=75]
+
+(38) HashAggregate [codegen id : 4]
+Input [2]: [src#23, count#30L]
+Keys [1]: [src#23]
+Functions [1]: [count(dst#24)]
+Aggregate Attributes [1]: [count(dst#24)#19L]
+Results [2]: [src#23, count(dst#24)#19L AS out_deg#20L]
+
+(39) Sort [codegen id : 4]
+Input [2]: [src#23, out_deg#20L]
+Arguments: [src#23 ASC NULLS FIRST], false, 0
+
+(40) SortMergeJoin [codegen id : 5]
+Left keys [1]: [src#0]
+Right keys [1]: [src#23]
+Join type: Inner
+Join condition: None
+
+(41) Project [codegen id : 5]
+Output [3]: [src#0, dst#1, out_deg#20L]
+Input [4]: [src#0, dst#1, src#23, out_deg#20L]
+
+(42) Filter [codegen id : 1]
+Input [3]: [src#692, dst#693, out_deg#20L]
+Condition : (isnotnull(src#692) AND isnotnull(dst#693))
+
+(43) Scan ExistingRDD [codegen id : 2]
+Output [3]: [page_id#8, rank#516, is_dangling#56]
+Arguments: [page_id#8, rank#516, is_dangling#56], MapPartitionsRDD[105] at localCheckpoint at NativeMethodAccessorImpl.java:0, ExistingRDD, hashpartitioning(page_id#8, 64), [page_id#8 ASC NULLS FIRST]
+
+(44) Filter [codegen id : 2]
+Input [3]: [page_id#8, rank#516, is_dangling#56]
+Condition : isnotnull(page_id#8)
+
+(45) Project [codegen id : 2]
+Output [2]: [page_id#8, rank#516]
+Input [3]: [page_id#8, rank#516, is_dangling#56]
+
+(46) SortMergeJoin [codegen id : 3]
+Left keys [1]: [src#692]
+Right keys [1]: [page_id#8]
+Join type: Inner
+Join condition: None
+
+(47) Project [codegen id : 3]
+Output [2]: [dst#693 AS page_id#682, (rank#516 / cast(out_deg#20L as double)) AS contrib#683]
+Input [5]: [src#692, dst#693, out_deg#20L, page_id#8, rank#516]
+
+(48) HashAggregate [codegen id : 3]
+Input [2]: [page_id#682, contrib#683]
+Keys [1]: [page_id#682]
+Functions [1]: [partial_sum(contrib#683)]
+Aggregate Attributes [1]: [sum#793]
+Results [2]: [page_id#682, sum#794]
+
+(49) Exchange
+Input [2]: [page_id#682, sum#794]
+Arguments: hashpartitioning(page_id#682, 64), ENSURE_REQUIREMENTS, [plan_id=599]
+
+(50) HashAggregate [codegen id : 4]
+Input [2]: [page_id#682, sum#794]
+Keys [1]: [page_id#682]
+Functions [1]: [sum(contrib#683)]
+Aggregate Attributes [1]: [sum(contrib#683)#688]
+Results [2]: [page_id#682, sum(contrib#683)#688 AS sum_contrib#689]
+
+(51) Sort [codegen id : 4]
+Input [2]: [page_id#682, sum_contrib#689]
+Arguments: [page_id#682 ASC NULLS FIRST], false, 0
+
+(52) SortMergeJoin [codegen id : 5]
+Left keys [1]: [page_id#8]
+Right keys [1]: [page_id#682]
+Join type: LeftOuter
+Join condition: None
+
+(53) Project [codegen id : 5]
+Output [3]: [page_id#8, ((v#269 * 0.15000000000000002) + ((coalesce(sum_contrib#689, 0.0) + (v#269 * 0.023459587914657378)) * 0.85)) AS rank#699, is_dangling#56]
+Input [5]: [page_id#8, is_dangling#56, v#269, page_id#682, sum_contrib#689]
+
+
+  Itération 02/20 terminée en 10.82 s (D = 0.023460)
+  Itération 03/20 terminée en 11.29 s (D = 0.027618)
+  Itération 04/20 terminée en 12.15 s (D = 0.027213)
+  Itération 05/20 terminée en 12.03 s (D = 0.027206)
+  Itération 06/20 terminée en 11.59 s (D = 0.027093)
+  Itération 07/20 terminée en 11.50 s (D = 0.027054)
+  Itération 08/20 terminée en 11.26 s (D = 0.027034)
+  Itération 09/20 terminée en 11.73 s (D = 0.027021)
+  Itération 10/20 terminée en 11.61 s (D = 0.027013)
+  Itération 11/20 terminée en 11.40 s (D = 0.027007)
+  Itération 12/20 terminée en 11.36 s (D = 0.027002)
+  Itération 13/20 terminée en 11.40 s (D = 0.026998)
+  Itération 14/20 terminée en 11.42 s (D = 0.026995)
+  Itération 15/20 terminée en 12.37 s (D = 0.026992)
+  Itération 16/20 terminée en 10.17 s (D = 0.026990)
+  Itération 17/20 terminée en 11.19 s (D = 0.026988)
+  Itération 18/20 terminée en 9.84 s (D = 0.026987)
+  Itération 19/20 terminée en 9.19 s (D = 0.026985)
+  Itération 20/20 terminée en 9.01 s (D = 0.026984)
+26/12/08 04:05:46 WARN SimpleTableFunctionRegistry: The function read_files replaced a previously registered function.
+
+>>> Calcul du PageRank personnalisé (seed_id=67453)...
+26/12/08 04:05:46 WARN SimpleTableFunctionRegistry: The function read_files replaced a previously registered function.
+  Itération 01/20 terminée en 9.34 s (D = 0.000000)
+  Itération 02/20 terminée en 9.11 s (D = 0.031481)
+  Itération 03/20 terminée en 9.04 s (D = 0.019489)
+  Itération 04/20 terminée en 8.98 s (D = 0.020684)
+  Itération 05/20 terminée en 9.30 s (D = 0.020134)
+  Itération 06/20 terminée en 10.27 s (D = 0.020435)
+  Itération 07/20 terminée en 9.82 s (D = 0.020355)
+  Itération 08/20 terminée en 10.35 s (D = 0.020364)
+  Itération 09/20 terminée en 10.63 s (D = 0.020352)
+  Itération 10/20 terminée en 10.70 s (D = 0.020345)
+  Itération 11/20 terminée en 10.89 s (D = 0.020337)
+  Itération 12/20 terminée en 11.37 s (D = 0.020331)
+  Itération 13/20 terminée en 10.87 s (D = 0.020325)
+  Itération 14/20 terminée en 10.87 s (D = 0.020321)
+  Itération 15/20 terminée en 10.86 s (D = 0.020317)
+  Itération 16/20 terminée en 10.73 s (D = 0.020314)
+  Itération 17/20 terminée en 10.98 s (D = 0.020312)
+  Itération 18/20 terminée en 11.22 s (D = 0.020310)
+  Itération 19/20 terminée en 11.07 s (D = 0.020308)
+  Itération 20/20 terminée en 11.66 s (D = 0.020307)
+26/12/08 04:09:16 WARN SimpleTableFunctionRegistry: The function read_files replaced a previously registered function.
+
+================ TOP 20 PAGERANK CLASSIQUE ================
+ 1. [3434750] United States  (pr=3.49879028e-03)
+ 2. [31717] United Kingdom  (pr=1.41233776e-03)
+ 3. [36165] 2007  (pr=1.29392052e-03)
+ 4. [11867] Germany  (pr=1.19909449e-03)
+ 5. [36164] 2006  (pr=1.18278857e-03)
+ 6. [9316] England  (pr=1.15914476e-03)
+ 7. [273285] Race and ethnicity in the United States Census  (pr=1.10134192e-03)
+ 8. [5042916] Canada  (pr=1.07248083e-03)
+ 9. [35984] 2005  (pr=9.90786806e-04)
+10. [32927] World War II  (pr=9.04636033e-04)
+11. [4689264] Australia  (pr=8.28099047e-04)
+12. [35524] 2004  (pr=8.15096246e-04)
+13. [15573] Japan  (pr=7.99567324e-04)
+14. [8569916] English language  (pr=7.72167048e-04)
+15. [14533] India  (pr=7.68721147e-04)
+16. [14532] Italy  (pr=7.22038638e-04)
+17. [36163] 2003  (pr=6.59079566e-04)
+18. [17867] London  (pr=6.43970592e-04)
+19. [26667] Spain  (pr=6.12941028e-04)
+20. [34551] 2001  (pr=6.03194373e-04)
+
+================ TOP 20 PPR (seed=67453) ================
+ 1. [67453] Nantes  (ppr=1.69564703e-01)
+ 2. [38523] Departments of France  (ppr=2.68066981e-03)
+ 3. [410219] Communes of France  (ppr=2.22884177e-03)
+ 4. [3434750] United States  (ppr=2.15386310e-03)
+ 5. [11867] Germany  (ppr=1.93870559e-03)
+ 6. [36165] 2007  (ppr=1.84606355e-03)
+ 7. [9316] England  (ppr=1.82282770e-03)
+ 8. [90579] Loire-Atlantique  (ppr=1.81711772e-03)
+ 9. [22989] Paris  (ppr=1.76858512e-03)
+10. [36164] 2006  (ppr=1.70930682e-03)
+11. [8971585] Nantes Cathedral  (ppr=1.70463871e-03)
+12. [12481780] Château des ducs de Bretagne  (ppr=1.67862788e-03)
+13. [1249101] Claude Cahun  (ppr=1.65558993e-03)
+14. [38748] Brittany  (ppr=1.63222724e-03)
+15. [35984] 2005  (ppr=1.61022639e-03)
+16. [10597] French language  (ppr=1.52287976e-03)
+17. [17730] Latin  (ppr=1.48664128e-03)
+18. [17867] London  (ppr=1.47212919e-03)
+19. [35524] 2004  (ppr=1.47112505e-03)
+20. [198748] Pays de la Loire  (ppr=1.44766387e-03)
+
+================ TOP 20 RAPPORT PPR/PR (seuil PPR >= 2.720e-06 = 10.0/N) ================
+ 1. [67453] Nantes  (ratio=1.71935065e+04 | ppr=1.69564703e-01 | pr=9.86213618e-06)
+ 2. [3126238] Passage Pommeraye  (ratio=9.00570168e+03 | ppr=8.89697335e-04 | pr=9.87926723e-08)
+ 3. [825095] Alain Barbe-Torte  (ratio=9.00570168e+03 | ppr=8.89697335e-04 | pr=9.87926723e-08)
+ 4. [12482226] Castle of the Dukes of Brittany  (ratio=9.00570168e+03 | ppr=8.89697335e-04 | pr=9.87926723e-08)
+ 5. [13181544] Nantes cathedral  (ratio=9.00570168e+03 | ppr=8.89697335e-04 | pr=9.87926723e-08)
+ 6. [14961741] Théâtre Graslin  (ratio=8.87430887e+03 | ppr=8.90206355e-04 | pr=1.00312753e-07)
+ 7. [8868064] Université de Nantes  (ratio=8.76907946e+03 | ppr=8.89697335e-04 | pr=1.01458464e-07)
+ 8. [13671752] Chronicle of Nantes  (ratio=8.76825301e+03 | ppr=8.89700155e-04 | pr=1.01468349e-07)
+ 9. [15810209] Notre-Dame-des-Landes  (ratio=7.98600577e+03 | ppr=8.91187361e-04 | pr=1.11593628e-07)
+10. [12058779] Machines of the Isle of Nantes  (ratio=7.79129819e+03 | ppr=8.89699263e-04 | pr=1.14191402e-07)
+11. [10499052] La Roche sur Yon  (ratio=6.61972950e+03 | ppr=8.89721929e-04 | pr=1.34404575e-07)
+12. [1249113] Lucy Schwob  (ratio=6.56873320e+03 | ppr=8.90177340e-04 | pr=1.35517354e-07)
+13. [1367882] Duchess of Brittany  (ratio=6.34272134e+03 | ppr=8.90075427e-04 | pr=1.40330211e-07)
+14. [852275] Jean Graton  (ratio=6.00857488e+03 | ppr=8.95489465e-04 | pr=1.49035251e-07)
+15. [4562838] École des mines de Nantes  (ratio=5.67828850e+03 | ppr=8.90982208e-04 | pr=1.56910345e-07)
+16. [9486264] Préfectures in France  (ratio=5.66908542e+03 | ppr=8.89832230e-04 | pr=1.56962220e-07)
+17. [1740845] Claire Bretécher  (ratio=5.30279109e+03 | ppr=8.95282040e-04 | pr=1.68832229e-07)
+18. [5692174] Jean-Marc Ayrault  (ratio=5.29080050e+03 | ppr=8.89963332e-04 | pr=1.68209580e-07)
+19. [730119] Tri Yann  (ratio=5.21376342e+03 | ppr=8.90289942e-04 | pr=1.70757641e-07)
+20. [2320394] Nantes Atlantique Airport  (ratio=5.18262639e+03 | ppr=8.96127357e-04 | pr=1.72909890e-07)
+
+================ RÉSUMÉ DES BENCHMARKS ================
+Nœuds (N)              : 3,676,126
+Liens (E)              : 50,270,571
+Partitions             : 64
+Préparation graphe     : 69.64 s
+PR  - Init             : 3.39 s
+PR  - 20 itérations    : 225.07 s (moy: 11.25 s/iter)
+PR  - Somme des rangs  : 1.00000000
+PPR - Init             : 1.82 s
+PPR - 20 itérations    : 208.07 s (moy: 10.40 s/iter)
+PPR - Somme des rangs  : 1.00000000
+
+Résultats Top 20 sauvegardés dans gs://pagerank-flo-2026/results_2008_4nodes/
+Job [d9bb2c9fbef34042b865983d85b3710f] finished successfully.
+done: true
+driverControlFilesUri: gs://dataproc-staging-europe-west1-654656235697-y8789km6/google-cloud-dataproc-metainfo/eb618348-963e-4bc2-b356-577941c62cc4/jobs/d9bb2c9fbef34042b865983d85b3710f/
+driverOutputResourceUri: gs://dataproc-staging-europe-west1-654656235697-y8789km6/google-cloud-dataproc-metainfo/eb618348-963e-4bc2-b356-577941c62cc4/jobs/d9bb2c9fbef34042b865983d85b3710f/driveroutput
+jobUuid: 7927ef48-af23-3086-949b-45920d2fdf48
+placement:
+  clusterName: cluster-2008-4nodes
+  clusterUuid: eb618348-963e-4bc2-b356-577941c62cc4
+pysparkJob:
+  args:
+  - --data
+  - gs://pagerank-flo-2026/parquet_2008_full
+  - --partitions
+  - '64'
+  - --iters
+  - '20'
+  - --seed-id
+  - '67453'
+  - --output
+  - gs://pagerank-flo-2026/results_2008_4nodes
+  mainPythonFileUri: gs://pagerank-flo-2026/scripts/pagerank.py
+  properties:
+    spark.executor.memory: 8g
+    spark.executor.memoryOverhead: 2g
+reference:
+  jobId: d9bb2c9fbef34042b865983d85b3710f
+  projectId: pagerank-flo-2026
+status:
+  state: DONE
+  stateStartTime: '2026-12-08T04:09:37.778491Z'
+statusHistory:
+- state: PENDING
+  stateStartTime: '2026-12-08T04:00:21.962362Z'
+- state: SETUP_DONE
+  stateStartTime: '2026-12-08T04:00:22.039545Z'
+- details: Agent reported job success
+  state: RUNNING
+  stateStartTime: '2026-12-08T04:00:22.299707Z'
+yarnApplications:
+- memoryMbSeconds: '21770402'
+  name: Wikipedia-PageRank-PPR
+  progress: 1.0
+  state: FINISHED
+  trackingUrl: http://cluster-2008-4nodes-m.europe-west1-b.c.pagerank-flo-2026.internal.:8088/proxy/application_1796701986602_0002/
+  vcoreSeconds: '4251'

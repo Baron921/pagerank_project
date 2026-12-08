@@ -1,0 +1,61 @@
+Job [000bacede40041b5be5a66712bd91bf5] submitted.
+Waiting for job output...
+26/12/08 03:54:18 INFO SparkEnv: Registering MapOutputTracker
+26/12/08 03:54:18 INFO SparkEnv: Registering BlockManagerMaster
+26/12/08 03:54:18 INFO SparkEnv: Registering BlockManagerMasterHeartbeat
+26/12/08 03:54:19 INFO SparkEnv: Registering OutputCommitCoordinator
+26/12/08 03:54:20 INFO MetricsConfig: Loaded properties from hadoop-metrics2.properties
+26/12/08 03:54:20 INFO MetricsSystemImpl: Scheduled Metric snapshot period at 10 second(s).
+26/12/08 03:54:20 INFO MetricsSystemImpl: google-hadoop-file-system metrics system started
+26/12/08 03:54:21 INFO DataprocSparkPlugin: Registered 188 driver metrics
+26/12/08 03:54:22 INFO DefaultNoHARMFailoverProxyProvider: Connecting to ResourceManager at cluster-2008-4nodes-m.europe-west1-b.c.pagerank-flo-2026.internal./10.132.0.27:8032
+26/12/08 03:54:22 INFO AHSProxy: Connecting to Application History server at cluster-2008-4nodes-m.europe-west1-b.c.pagerank-flo-2026.internal./10.132.0.27:10200
+26/12/08 03:54:23 INFO Configuration: resource-types.xml not found
+26/12/08 03:54:23 INFO ResourceUtils: Unable to find 'resource-types.xml'.
+26/12/08 03:54:27 INFO YarnClientImpl: Submitted application application_1796701986602_0001
+26/12/08 03:54:28 INFO DefaultNoHARMFailoverProxyProvider: Connecting to ResourceManager at cluster-2008-4nodes-m.europe-west1-b.c.pagerank-flo-2026.internal./10.132.0.27:8030
+26/12/08 03:54:31 INFO RequestTracker: Detected high latency for [url=https://storage.googleapis.com/storage/v1/b/dataproc-temp-europe-west1-654656235697-zaezbgig/o/eb618348-963e-4bc2-b356-577941c62cc4%2Fspark-job-history?fields=bucket,name,timeCreated,updated,generation,metageneration,size,contentType,contentEncoding,md5Hash,crc32c,metadata; invocationId=gl-java/11.0.30 gdcl/2.1.1 linux/6.1.0 gccl-invocation-id/58754575]. durationMs=412; method=GET; thread=Thread-4 [CONTEXT ratelimit_period="10 SECONDS" ]
+26/12/08 03:54:32 INFO GoogleCloudStorageImpl: Ignoring exception of type GoogleJsonResponseException; verified object already exists with desired state.
+26/12/08 03:54:32 INFO GoogleHadoopOutputStream: hflush(): No-op due to rate limit (RateLimiter[stableRate=0.2qps]): readers will *not* yet see flushed data for gs://dataproc-temp-europe-west1-654656235697-zaezbgig/eb618348-963e-4bc2-b356-577941c62cc4/spark-job-history/application_1796701986602_0001.inprogress [CONTEXT ratelimit_period="1 MINUTES" ]
+ETL terminé en 338.56 s -> gs://pagerank-flo-2026/parquet_2008_full
+Job [000bacede40041b5be5a66712bd91bf5] finished successfully.
+done: true
+driverControlFilesUri: gs://dataproc-staging-europe-west1-654656235697-y8789km6/google-cloud-dataproc-metainfo/eb618348-963e-4bc2-b356-577941c62cc4/jobs/000bacede40041b5be5a66712bd91bf5/
+driverOutputResourceUri: gs://dataproc-staging-europe-west1-654656235697-y8789km6/google-cloud-dataproc-metainfo/eb618348-963e-4bc2-b356-577941c62cc4/jobs/000bacede40041b5be5a66712bd91bf5/driveroutput
+jobUuid: d1218edb-1d50-33c3-b48d-e1b0eaeeb6c2
+placement:
+  clusterName: cluster-2008-4nodes
+  clusterUuid: eb618348-963e-4bc2-b356-577941c62cc4
+pysparkJob:
+  args:
+  - --input
+  - gs://pagerank-flo-2026/raw/enwiki.wikilink_graph.2008-03-01.csv.gz
+  - --output
+  - gs://pagerank-flo-2026/parquet_2008_full
+  - --partitions
+  - '64'
+  mainPythonFileUri: gs://pagerank-flo-2026/scripts/etl.py
+  properties:
+    spark.executor.memory: 8g
+    spark.executor.memoryOverhead: 2g
+reference:
+  jobId: 000bacede40041b5be5a66712bd91bf5
+  projectId: pagerank-flo-2026
+status:
+  state: DONE
+  stateStartTime: '2026-12-08T04:00:16.573034Z'
+statusHistory:
+- state: PENDING
+  stateStartTime: '2026-12-08T03:54:03.938504Z'
+- state: SETUP_DONE
+  stateStartTime: '2026-12-08T03:54:04.013219Z'
+- details: Agent reported job success
+  state: RUNNING
+  stateStartTime: '2026-12-08T03:54:04.346204Z'
+yarnApplications:
+- memoryMbSeconds: '7801250'
+  name: WikiLinkGraphs-ETL
+  progress: 1.0
+  state: FINISHED
+  trackingUrl: http://cluster-2008-4nodes-m.europe-west1-b.c.pagerank-flo-2026.internal.:8088/proxy/application_1796701986602_0001/
+  vcoreSeconds: '1520'

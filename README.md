@@ -1,11 +1,13 @@
-# PageRank & Personalized PageRank (PPR) sur Wikipedia avec Apache Spark
+# PROJET : PAGERANK ET PERSONALIZED PAGERANK (PPR) SUR WIKIPEDIA AVEC APACHE SPARK
 
-Ce projet implémente les algorithmes **PageRank (PR)** et **Personalized PageRank (PPR)** sur le graphe complet des liens internes de Wikipédia en anglais (*WikiLinkGraphs*, instantané du **1er mars 2018**) à l'aide de l'API **PySpark DataFrame** sur **Google Cloud Dataproc**.
+---
 
-- **Jeu de données :** `enwiki.wikilink_graph.2018-03-01.csv.gz` (converti en Parquet via `etl.py`)
-- **Taille du graphe :** **13 685 337 nœuds** (pages) et **163 380 007 liens** dirigés
-- **Paramètres algorithmiques :** facteur d'amortissement $d = 0{,}85$, 20 itérations, redistribution exacte de la masse des nœuds pendants (*dangling nodes*), conservation de la masse vérifiée ($\sum \text{rank} = 1{,}00000000$)
-- **Infrastructure :** clusters Dataproc homogènes composés de machines **`e2-standard-4`** (4 vCPU, 16 Go RAM, disque 100 Go) pour le master et les workers, `spark.executor.memory=8g`, `spark.executor.memoryOverhead=2g`, **96 partitions**
+Ce projet implémente les algorithmes **PageRank (PR)** et **Personalized PageRank (PPR)** sur le graphe complet des liens internes de Wikipédia (*WikiLinkGraphs*, instantané du **1er mars 2018**) à l'aide de l'API **PySpark DataFrame** sur **Google Cloud Dataproc**.
+
+- **Jeu de données :** `enwiki.wikilink_graph.2018-03-01.csv.gz`
+- **Taille du graphe :** **13 685 337 nœuds** (pages) et **163 380 007 liens** dirigés environ entre ces pages.
+- **Paramètres algorithmiques :** facteur d'amortissement $d = 0{,}85$, 20 itérations, redistribution exacte de la masse des nœuds, conservation de la masse vérifiée ($\sum \text{rank} = 1{,}00000000$)
+- **Infrastructure :** clusters Dataproc homogènes composés de machines **`e2-standard-4`**
 
 ---
 
@@ -36,14 +38,18 @@ Ce projet implémente les algorithmes **PageRank (PR)** et **Personalized PageRa
 
 ![Top 10 PageRank classique](images/03_top10_pagerank.png)
 
-**Quelle est l'entité au centre de Wikipedia ?**
-L'entité centrale de Wikipédia en anglais est largement **`United States`** (`1.41e-03`), avec un score **plus de deux fois supérieur** au deuxième du classement (`World War II`, `6.55e-04`). Le reste du Top 20 est dominé par les grandes puissances géopolitiques anglophones et mondiales (*United Kingdom*, *Germany*, *India*, *Canada*, *China*, *Australia*, *Japan*, *Russia*) ainsi que par des nœuds structurants liés à des modèles/infoboîtes générés en masse sur Wikipédia (*The New York Times* pour les citations, *Race and ethnicity in the United States Census* pour les milliers de villes américaines, *Animal* pour les taxoboxes biologiques).
+L'entité centrale de Wikipédia est **`United States`** (`1.41e-03`), avec un score **plus de deux fois supérieur** au deuxième du classement (`World War II`, `6.55e-04`). Le reste du Top 20 est dominé par des grandes puissances mondiales (*United Kingdom*, *Germany*, *India*, *Canada*, *China*, *Australia*, *Japan*, *Russia*) ainsi que des pages citées en masse par les modèles de Wikipédia, comme *The New York Times* pour les citations, *Race and ethnicity in the United States Census* pour les milliers de villes américaines, *Animal* pour les taxoboxes biologiques.
 
 ---
 
 ## 2. Top 20 du PPR depuis Nantes et du rapport PPR / PR
 
 La page source (*seed*) choisie est **Nantes** (`page_id = 67453`). Pour éviter que des pages quasi isolées à très faible PageRank n'explosent artificiellement le quotient, le rapport $\text{PPR}/\text{PR}$ est calculé avec un seuil minimal $\text{PPR} \ge \frac{10}{N} = 7{,}307 \times 10^{-7}$.
+
+Ce seuil s'explique par trois raisons :
+- **Repère par rapport à la moyenne :** comme la somme des scores vaut $1$, une page moyenne dans un graphe de $N$ pages a un score de $\frac{1}{N}$. Imposer $\frac{10}{N}$ revient à ne garder que les pages visitées au moins **10 fois plus souvent que la moyenne** depuis Nantes, donc vraiment proches du point de départ.
+- **Élimination du bruit :** sans ce filtre, des pages quasi isolées ou très peu liées dans Wikipédia (dont le $\text{PR}(p)$ est proche du minimum $\frac{1-d}{N}$) obtiennent un quotient $\text{PPR}/\text{PR}$ artificiellement énorme alors que leur PPR reste insignifiant.
+- **Équilibre des résultats :** un seuil plus élevé risquerait d'écarter des pages locales légitimes. Avec $\frac{10}{N}$, le bruit disparaît quasiment et le Top 20 ne conserve que des entités propres à Nantes (*Île de Nantes*, *Château des Ducs de Bretagne*, *Passage Pommeraye*, *Tour Bretagne*, *Johanna Rolland*…).
 
 ### Top 20 PPR brut (`seed = 67453`)
 
@@ -99,7 +105,7 @@ La page source (*seed*) choisie est **Nantes** (`page_id = 67453`). Pour éviter
 
 ### Commentaire sur les différences entre PPR et PPR / PR
 
-- **Le PPR brut reste biaisé par la popularité globale (les « hubs ») :** bien qu'il recentre le classement autour de Nantes et de son contexte administratif français (*Departments of France*, *Communes of France*, *Paris*, *Loire-Atlantique*, *Loire*, *Brittany*, *Pays de la Loire*), il reste fortement pollué par les super-hubs mondiaux qui dominent déjà le PageRank classique (*World War II* en 5e, *United States* en 8e, *Germany* en 11e, *United Kingdom* en 12e, *Italy* en 15e). Dès qu'une marche aléatoire quitte Nantes de 2 ou 3 sauts, elle est naturellement aspirée par ces nœuds à très fort degré entrant.
+- **Le PPR brut reste biaisé par la popularité globale :** bien qu'il recentre le classement autour de Nantes et de son contexte administratif français (*Departments of France*, *Communes of France*, *Paris*, *Loire-Atlantique*, *Loire*, *Brittany*, *Pays de la Loire*), il reste fortement pollué par la popularité globale qui dominent déjà le PageRank classique (*World War II* en 5e, *United States* en 8e, *Germany* en 11e, *United Kingdom* en 12e, *Italy* en 15e).
 - **Le rapport PPR / PR normalise cette popularité globale et révèle la spécificité locale :** diviser le PPR par le PR pénalise les hubs universels (qui ont un PR très élevé) et fait ressortir les pages qui sont **beaucoup plus accessibles depuis Nantes que depuis le reste de Wikipédia**. Tous les hubs mondiaux disparaissent totalement pour laisser place à l'écosystème proprement nantais : monuments et quartiers (*Île de Nantes*, *Château des Ducs de Bretagne*, *Passage Pommeraye*, *Palais de la Bourse*, *Tour Bretagne*), vie politique et culturelle (*Johanna Rolland*, *Estuaire*, *Paul-Louis Rossi*, *École de design Nantes Atlantique*), gastronomie locale (*Fouace*) et géographie proche (*Piriac-sur-Mer*, *Cantons of Nantes*).
 
 ---
@@ -112,19 +118,19 @@ La conversion du fichier brut `enwiki.wikilink_graph.2018-03-01.csv.gz` en table
 
 ### Temps d'exécution mesurés (`e2-standard-4`, 96 partitions, 20 itérations)
 
-| Métrique | 2 nœuds (8 vCPU / 32 Go) | 4 nœuds (16 vCPU / 64 Go) | 6 nœuds (24 vCPU / 96 Go) |
+| Métrique | 2 workers | 4 workers | 6 workers |
 |---|---:|---:|---:|
 | **Préparation des données** *(lecture, découpage, partitionnement, cache)* | **262,99 s** | **122,46 s** | **105,87 s** |
-| **PR — Initialisation** | 10,66 s | 4,38 s | 4,72 s |
-| **PR — 20 itérations (total)** | 1 294,78 s | 500,36 s | 429,82 s |
-| **PR — Temps moyen par itération** | **64,74 s/iter** | **25,02 s/iter** | **21,49 s/iter** |
-| **PPR — Initialisation** | 9,25 s | 3,26 s | 4,10 s |
-| **PPR — 20 itérations (total)** | 1 294,64 s | 488,99 s | 424,34 s |
-| **PPR — Temps moyen par itération** | **64,73 s/iter** | **24,45 s/iter** | **21,22 s/iter** |
+| **PR - Initialisation** | 10,66 s | 4,38 s | 4,72 s |
+| **PR - 20 itérations (total)** | 1 294,78 s | 500,36 s | 429,82 s |
+| **PR - Temps moyen par itération** | **64,74 s/iter** | **25,02 s / iter** | **21,49 s / iter** |
+| **PPR - Initialisation** | 9,25 s | 3,26 s | 4,10 s |
+| **PPR - 20 itérations (total)** | 1 294,64 s | 488,99 s | 424,34 s |
+| **PPR - Temps moyen par itération** | **64,73 s / iter** | **24,45 s / iter** | **21,22 s / iter** |
 | **Temps total du job** | **2 872,32 s** *(47 min 52)* | **1 119,45 s** *(18 min 39)* | **968,85 s** *(16 min 09)* |
-| **Speedup global (réf. = 2 nœuds)** | 1,00× | **2,57×** *(idéal : 2,00×)* | **2,96×** *(idéal : 3,00×)* |
+| **Speedup global** | 1,00x | **2,57x** *(idéal : 2,00x)* | **2,96x** *(idéal : 3,00x)* |
 | **Speedup itérations PR / PPR** | 1,00× | **2,59× / 2,65×** | **3,01× / 3,05×** |
-| **Efficacité globale** $S_p / (p / 2)$ | 100 % | **128 %** | **99 %** |
+
 
 ![Temps d'exécution décomposés et temps moyen par itération](images/01_temps_decomposition.png)
 
@@ -142,7 +148,7 @@ La conversion du fichier brut `enwiki.wikilink_graph.2018-03-01.csv.gz` en table
 
 ### Stratégie de co-partitionnement en DataFrame
 
-Contrairement aux RDD (`partitionBy`), les DataFrames ne permettent pas d'attacher directement un partitionneur explicite. Pour éliminer tout shuffle sur la jointure `links ⋈ ranks` (et `base_nodes ⋈ contribs`), trois mesures sont combinées dans `pagerank.py` :
+Contrairement aux RDD, les DataFrames ne permettent pas d'attacher directement un partitionneur explicite. Pour éliminer tout shuffle sur la jointure, trois mesures sont combinées dans `pagerank.py` :
 
 1. **Verrouillage de la configuration Spark :**
    - `spark.sql.shuffle.partitions = 96` (nombre fixe de partitions $P = 96$).
@@ -242,3 +248,117 @@ Arguments: [page_id#8, is_dangling#56, v#269], CachedRDDBuilder(org.apache.spark
                      +- *(6) HashAggregate(keys=[src#47], functions=[count(dst#48)], output=[src#47, out_deg#20L])
                         +- Exchange hashpartitioning(src#47, 96), ENSURE_REQUIREMENTS, [plan_id=207]
                            +- *(5) HashAggregate(keys=[src#47], functions=[partial_count(dst#48)], output=[src#47, count#60L])
+
+```
+
+---
+
+## 5. Bonus : l'évolution dans le temps (2008 vs 2018)
+
+Les deux mêmes calculs (PageRank classique et PPR depuis Nantes, `seed = 67453`, $d = 0{,}85$, 20 itérations) ont été rejoués sur l'instantané du **1er mars 2008** (`enwiki.wikilink_graph.2008-03-01.csv.gz`) sur un cluster Dataproc de 4 workers `e2-standard-4`.
+
+### Croissance du graphe et temps d'exécution en 10 ans
+
+| Indicateur | 2008 | 2018 | Évolution |
+|---|---:|---:|---:|
+| **Nœuds (pages)** | 3 676 126 | 13 685 337 | **× 3,72** |
+| **Liens dirigés** | 50 270 571 | 163 380 007 | **× 3,25** |
+| **Préparation du graphe** | 69,64 s | 122,46 s | × 1,76 |
+| **PR — Temps moyen / itération** | 11,25 s/iter | 25,02 s/iter | × 2,22 |
+| **PPR — Temps moyen / itération** | 10,40 s/iter | 24,45 s/iter | × 2,35 |
+| **Temps total du job** | **507,99 s** *(8 min 28)* | **1 119,45 s** *(18 min 39)* | × 2,20 |
+
+---
+
+### Top 20 PR : 2008 vs 2018
+
+| Rang | Top 20 PR — 2008 | Score 2008 | Top 20 PR — 2018 | Score 2018 |
+|---:|---|---:|---|---:|
+| 1 | **United States** | `3.50e-03` | **United States** | `1.41e-03` |
+| 2 | United Kingdom | `1.41e-03` | World War II | `6.55e-04` |
+| 3 | **2007** | `1.29e-03` | United Kingdom | `6.19e-04` |
+| 4 | Germany | `1.20e-03` | Germany | `5.58e-04` |
+| 5 | **2006** | `1.18e-03` | The New York Times | `5.27e-04` |
+| 6 | England | `1.16e-03` | Association football | `5.26e-04` |
+| 7 | Race and ethnicity in the US Census | `1.10e-03` | List of sovereign states | `5.24e-04` |
+| 8 | Canada | `1.07e-03` | Race and ethnicity in the US Census | `5.00e-04` |
+| 9 | **2005** | `9.91e-04` | India | `4.92e-04` |
+| 10 | World War II | `9.05e-04` | Canada | `4.69e-04` |
+| 11 | Australia | `8.28e-04` | New York City | `4.43e-04` |
+| 12 | **2004** | `8.15e-04` | Animal | `4.12e-04` |
+| 13 | Japan | `8.00e-04` | Catholic Church | `4.09e-04` |
+| 14 | English language | `7.72e-04` | China | `4.06e-04` |
+| 15 | India | `7.69e-04` | Australia | `3.97e-04` |
+| 16 | Italy | `7.22e-04` | Italy | `3.88e-04` |
+| 17 | **2003** | `6.59e-04` | London | `3.85e-04` |
+| 18 | London | `6.44e-04` | Japan | `3.83e-04` |
+| 19 | Spain | `6.13e-04` | Russia | `3.80e-04` |
+| 20 | **2001** | `6.03e-04` | England | `3.80e-04` |
+
+![Top 10 PageRank classique — 2008](images/images_2008/03_top10_pagerank.png)
+
+**Analyse :**
+- `United States` domine toujours largement le graphe (avec un score plus de **2× supérieur** au deuxième en 2008 comme en 2018). La baisse apparente des scores absolus (`3.50e-03` → `1.41e-03`) est purement mécanique : la masse totale reste fixée à $1$ alors que le nombre de pages a été multiplié par 3,72.
+- En 2008, **6 années** occupaient le Top 20 (`2007`, `2006`, `2005`, `2004`, `2003`, `2001`). En 2018, elles ont **totalement disparu**. Cela reflète un changement éditorial majeur de Wikipédia fin 2008 : l'abandon de la pratique qui consistait à mettre des liens internes systématiques sur chaque date (`[[2007]]`).
+- En 2018, les places libérées par les années sont occupées par des nœuds liés à la professionnalisation des articles : sources de référence (*The New York Times* #5), sport mondial (*Association football* #6), taxoboxes biologiques (*Animal* #12) et grandes puissances non anglophones (*China* #14, *Russia* #19). *World War II* passe de la 10e à la 2e place.
+
+---
+
+#### Top 20 PPR brut depuis Nantes (`seed = 67453`) : 2008 vs 2018
+
+| Rang | Top 20 PPR brut — 2008 | Score 2008 | Top 20 PPR brut — 2018 | Score 2018 |
+|---:|---|---:|---|---:|
+| 1 | **Nantes** | `1.70e-01` | **Nantes** | `1.52e-01` |
+| 2 | Departments of France | `2.68e-03` | Departments of France | `1.91e-03` |
+| 3 | Communes of France | `2.23e-03` | Communes of France | `1.69e-03` |
+| 4 | United States | `2.15e-03` | Paris | `1.22e-03` |
+| 5 | Germany | `1.94e-03` | World War II | `1.06e-03` |
+| 6 | **2007** | `1.85e-03` | Loire-Atlantique | `1.05e-03` |
+| 7 | England | `1.82e-03` | Loire | `1.04e-03` |
+| 8 | Loire-Atlantique | `1.82e-03` | United States | `1.04e-03` |
+| 9 | Paris | `1.77e-03` | Brittany | `8.42e-04` |
+| 10 | **2006** | `1.71e-03` | Pays de la Loire | `8.36e-04` |
+| 11 | Nantes Cathedral | `1.70e-03` | Germany | `8.25e-04` |
+| 12 | Château des ducs de Bretagne | `1.68e-03` | United Kingdom | `8.07e-04` |
+| 13 | Claude Cahun | `1.66e-03` | Communes of the Loire-Atlantique department | `7.65e-04` |
+| 14 | Brittany | `1.63e-03` | Prefectures in France | `7.19e-04` |
+| 15 | **2005** | `1.61e-03` | Italy | `6.89e-04` |
+| 16 | French language | `1.52e-03` | Marseille | `6.81e-04` |
+| 17 | Latin | `1.49e-03` | Latin | `6.65e-04` |
+| 18 | London | `1.47e-03` | Nantes Metropolis | `6.44e-04` |
+| 19 | **2004** | `1.47e-03` | French Revolution | `6.38e-04` |
+| 20 | Pays de la Loire | `1.45e-03` | Spain | `5.99e-04` |
+
+### PPR & PPR / PR : 2008 vs 2018
+
+| Rang | Top 15 PPR/PR — 2008 *(seuil $10/N = 2{,}72\times 10^{-6}$)* | Ratio 2008 | Top 15 PPR/PR — 2018 *(seuil $10/N = 7{,}31\times 10^{-7}$)* | Ratio 2018 |
+|---:|---|---:|---|---:|
+| 1 | **Nantes** | `17 194×` | **Nantes** | `14 066×` |
+| 2 | Passage Pommeraye | `9 006×` | Ile de Nantes | `8 276×` |
+| 3 | Alain Barbe-Torte | `9 006×` | Château des Ducs de Bretagne | `8 276×` |
+| 4 | Castle of the Dukes of Brittany | `9 006×` | Brittany (region) | `8 276×` |
+| 5 | Nantes cathedral | `9 006×` | West France | `7 851×` |
+| 6 | Théâtre Graslin | `8 874×` | Passage Pommeraye | `7 821×` |
+| 7 | Université de Nantes | `8 769×` | Coupes de France | `7 751×` |
+| 8 | Chronicle of Nantes | `8 768×` | Palais de la Bourse (Nantes) | `7 513×` |
+| 9 | Notre-Dame-des-Landes | `7 986×` | Cantons of Nantes | `7 498×` |
+| 10 | Machines of the Isle of Nantes | `7 791×` | Paul-Louis Rossi | `7 318×` |
+| 11 | La Roche sur Yon | `6 620×` | Fouace | `7 118×` |
+| 12 | Lucy Schwob *(Claude Cahun)* | `6 569×` | Île de Nantes | `6 711×` |
+| 13 | Duchess of Brittany | `6 343×` | Tour Bretagne | `6 385×` |
+| 14 | Jean Graton | `6 009×` | **Johanna Rolland** | `6 230×` |
+| 15 | École des mines de Nantes | `5 678×` | Order of the Ladies of the Cord | `6 076×` |
+| *18* | ***Jean-Marc Ayrault*** *(rang 18)* | *`5 291×`* | *Timeline of Nantes* *(rang 18)* | *`5 738×`* |
+
+![Comparaison PPR brut vs Ratio PPR/PR — 2008](images/images_2008/04_ppr_vs_ratio.png)
+
+**Analyse :**
+- **PPR brut (même effet des années) :** en 2008, les années `2007` (#6), `2006` (#10), `2005` (#15) et `2004` (#19) polluaient aussi le PPR brut de Nantes avant de disparaître en 2018. Le noyau administratif (*Departments of France*, *Communes of France*, *Loire-Atlantique*, *Paris*, *Brittany*, *Pays de la Loire*) reste en revanche stable au fil des années.
+- **Un miroir de l'actualité politique et urbaine nantaise (PPR / PR) :**
+  - **Transition politique :** en 2008, le maire de Nantes **`Jean-Marc Ayrault`** (#18) figure dans le Top 20 du voisinage local ; en 2018, il a laissé place à **`Johanna Rolland`** (#14, élue en 2014).
+  - **Actualité et aménagements :** en 2008 ressortent les *Machines of the Isle of Nantes* (#10, inaugurées en 2007), *Notre-Dame-des-Landes* (#9) et l'*École des mines de Nantes* (#15, devenue IMT Atlantique en 2017). En 2018, le renouvellement urbain et culturel fait apparaître l'*Île de Nantes* (#2 et #12), le *Palais de la Bourse* (#8), la *Tour Bretagne* (#13), la biennale *Estuaire* (#16) et l'*École de design Nantes Atlantique* (#19).
+  - **Permanence patrimoniale :** deux emblèmes restent solidement ancrés au sommet sur toute la décennie : le **Château des Ducs de Bretagne** (#4 en 2008, #3 en 2018) et le **Passage Pommeraye** (#2 en 2008, #6 en 2018).
+
+
+### CONCLUSION : Le voisinage de Nantes a-t-il changé ?
+En dix ans, le centre géopolitique de Wikipédia (United States) et le noyau administratif et patrimonial de Nantes sont restés stables, mais la topologie des liens a nettement évolué avec la disparition complète des pages d'années au profit de grands pôles de référence, tandis que le voisinage local de Nantes (via le ratio PPR/PR) s'est renouvelé au rythme de son actualité politique et urbaine (passage de Jean-Marc Ayrault à Johanna Rolland, essor de l'Île de Nantes).

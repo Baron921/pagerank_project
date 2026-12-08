@@ -1,0 +1,13 @@
+[
+  {
+    "nodes": 4,
+    "vcpus_per_node": 4,
+    "prep_time": 69.64,
+    "pr_init": 3.39,
+    "pr_iter_total": 225.07,
+    "pr_iter_avg": 11.25,
+    "ppr_init": 1.82,
+    "ppr_iter_total": 208.07,
+    "ppr_iter_avg": 10.4
+  }
+]
