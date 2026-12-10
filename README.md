@@ -129,7 +129,7 @@ La conversion du fichier brut `enwiki.wikilink_graph.2018-03-01.csv.gz` en table
 | **PPR - Temps moyen par itération** | **64,73 s / iter** | **24,45 s / iter** | **21,22 s / iter** |
 | **Temps total du job** | **2 872,32 s** *(47 min 52)* | **1 119,45 s** *(18 min 39)* | **968,85 s** *(16 min 09)* |
 | **Speedup global** | 1,00x | **2,57x** *(idéal : 2,00x)* | **2,96x** *(idéal : 3,00x)* |
-| **Speedup itérations PR / PPR** | 1,00× | **2,59× / 2,65×** | **3,01× / 3,05×** |
+| **Speedup itérations PR / PPR** | 1,00x | **2,59x / 2,65x** | **3,01x / 3,05x** |
 
 
 ![Temps d'exécution décomposés et temps moyen par itération](images/01_temps_decomposition.png)
@@ -139,8 +139,8 @@ La conversion du fichier brut `enwiki.wikilink_graph.2018-03-01.csv.gz` en table
 ### Analyse de la scalabilité
 
 - **Symétrie PR / PPR :** à configuration identique, le temps moyen par itération est quasi identique entre PR et PPR (`64,74 s` vs `64,73 s` sur 2 nœuds ; `21,49 s` vs `21,22 s` sur 6 nœuds), car les deux algorithmes exécutent exactement le même DAG Spark (seul le vecteur de téléportation $v$ change).
-- **Accélération super-linéaire entre 2 et 4 nœuds (2,57× pour 2× de ressources) :** sur 2 workers (16 Go de heap Spark cumulée), les 163,38 M d'arêtes et les buffers de shuffle débordent de la RAM et provoquent du *disk spill* ainsi qu'une forte activité du *Garbage Collector*. À 4 workers (32 Go de heap), le graphe tient majoritairement en mémoire vive : la suppression des I/O disque explique l'efficacité de **128 %**.
-- **Rendements décroissants entre 4 et 6 nœuds (1,16× pour 1,5× de ressources) :** une fois les données en mémoire, le gain marginal diminue à cause du trafic réseau du shuffle réparti sur 6 machines, de l'ordonnancement par le driver et de la partie séquentielle (loi d'Amdahl). La configuration à **4 nœuds** constitue ainsi le meilleur compromis coût/performance.
+- **Accélération super-linéaire entre 2 et 4 nœuds (2,57x pour 2x de ressources) :** sur 2 workers (16 Go de heap Spark cumulée), les 163,38 M d'arêtes et les buffers de shuffle débordent de la RAM et provoquent du *disk spill* ainsi qu'une forte activité du *Garbage Collector*. A 4 workers (32 Go de heap), le graphe tient majoritairement en mémoire vive : la suppression des I/O disque explique l'efficacité de **128 %**.
+- **Rendements décroissants entre 4 et 6 nœuds (1,16x pour 1,5x de ressources) :** une fois les données en mémoire, le gain marginal diminue à cause du trafic réseau du shuffle réparti sur 6 machines, de l'ordonnancement par le driver et de la partie séquentielle (loi d'Amdahl). La configuration à **4 nœuds** constitue ainsi le meilleur compromis coût/performance.
 
 ---
 
@@ -159,7 +159,7 @@ Contrairement aux RDD, les DataFrames ne permettent pas d'attacher directement u
 
 ### Coupure de la lignée
 
-À chaque itération, le plan Catalyst s'allongerait exponentiellement sans coupure de lignée. Nous utilisons **`ranks = new_ranks.localCheckpoint(eager=True)`** (suivi d'un `old_ranks.unpersist(blocking=False)`), qui :
+A chaque itération, le plan Catalyst s'allongerait exponentiellement sans coupure de lignée. Nous utilisons **`ranks = new_ranks.localCheckpoint(eager=True)`** (suivi d'un `old_ranks.unpersist(blocking=False)`), qui :
 - tronque immédiatement le DAG logique et physique à chaque tour ;
 - matérialise `ranks` localement sur les exécuteurs (sans le surcoût d'écriture sur Cloud Storage d'un `checkpoint()` distribué) ;
 - **préserve le `HashPartitioning(page_id, 96)` et le tri**, évitant que Catalyst ne réintroduise un `Exchange` à l'itération suivante.
@@ -261,12 +261,12 @@ Les deux mêmes calculs (PageRank classique et PPR depuis Nantes, `seed = 67453`
 
 | Indicateur | 2008 | 2018 | Évolution |
 |---|---:|---:|---:|
-| **Nœuds (pages)** | 3 676 126 | 13 685 337 | **× 3,72** |
-| **Liens dirigés** | 50 270 571 | 163 380 007 | **× 3,25** |
-| **Préparation du graphe** | 69,64 s | 122,46 s | × 1,76 |
-| **PR — Temps moyen / itération** | 11,25 s/iter | 25,02 s/iter | × 2,22 |
-| **PPR — Temps moyen / itération** | 10,40 s/iter | 24,45 s/iter | × 2,35 |
-| **Temps total du job** | **507,99 s** *(8 min 28)* | **1 119,45 s** *(18 min 39)* | × 2,20 |
+| **Nœuds (pages)** | 3 676 126 | 13 685 337 | **x 3,72** |
+| **Liens dirigés** | 50 270 571 | 163 380 007 | **x 3,25** |
+| **Préparation du graphe** | 69,64 s | 122,46 s | x 1,76 |
+| **PR — Temps moyen / itération** | 11,25 s/iter | 25,02 s/iter | x 2,22 |
+| **PPR — Temps moyen / itération** | 10,40 s/iter | 24,45 s/iter | x 2,35 |
+| **Temps total du job** | **507,99 s** *(8 min 28)* | **1 119,45 s** *(18 min 39)* | x 2,20 |
 
 ---
 
@@ -298,7 +298,7 @@ Les deux mêmes calculs (PageRank classique et PPR depuis Nantes, `seed = 67453`
 ![Top 10 PageRank classique — 2008](images/images_2008/03_top10_pagerank.png)
 
 **Analyse :**
-- `United States` domine toujours largement le graphe (avec un score plus de **2× supérieur** au deuxième en 2008 comme en 2018). La baisse apparente des scores absolus (`3.50e-03` → `1.41e-03`) est purement mécanique : la masse totale reste fixée à $1$ alors que le nombre de pages a été multiplié par 3,72.
+- `United States` domine toujours largement le graphe (avec un score plus de **2x supérieur** au deuxième en 2008 comme en 2018). La baisse apparente des scores absolus (`3.50e-03` → `1.41e-03`) est purement mécanique : la masse totale reste fixée à $1$ alors que le nombre de pages a été multiplié par 3,72.
 - En 2008, **6 années** occupaient le Top 20 (`2007`, `2006`, `2005`, `2004`, `2003`, `2001`). En 2018, elles ont **totalement disparu**. Cela reflète un changement éditorial majeur de Wikipédia fin 2008 : l'abandon de la pratique qui consistait à mettre des liens internes systématiques sur chaque date (`[[2007]]`).
 - En 2018, les places libérées par les années sont occupées par des nœuds liés à la professionnalisation des articles : sources de référence (*The New York Times* #5), sport mondial (*Association football* #6), taxoboxes biologiques (*Animal* #12) et grandes puissances non anglophones (*China* #14, *Russia* #19). *World War II* passe de la 10e à la 2e place.
 
@@ -333,28 +333,28 @@ Les deux mêmes calculs (PageRank classique et PPR depuis Nantes, `seed = 67453`
 
 | Rang | Top 15 PPR/PR — 2008 *(seuil $10/N = 2{,}72\times 10^{-6}$)* | Ratio 2008 | Top 15 PPR/PR — 2018 *(seuil $10/N = 7{,}31\times 10^{-7}$)* | Ratio 2018 |
 |---:|---|---:|---|---:|
-| 1 | **Nantes** | `17 194×` | **Nantes** | `14 066×` |
-| 2 | Passage Pommeraye | `9 006×` | Ile de Nantes | `8 276×` |
-| 3 | Alain Barbe-Torte | `9 006×` | Château des Ducs de Bretagne | `8 276×` |
-| 4 | Castle of the Dukes of Brittany | `9 006×` | Brittany (region) | `8 276×` |
-| 5 | Nantes cathedral | `9 006×` | West France | `7 851×` |
-| 6 | Théâtre Graslin | `8 874×` | Passage Pommeraye | `7 821×` |
-| 7 | Université de Nantes | `8 769×` | Coupes de France | `7 751×` |
-| 8 | Chronicle of Nantes | `8 768×` | Palais de la Bourse (Nantes) | `7 513×` |
-| 9 | Notre-Dame-des-Landes | `7 986×` | Cantons of Nantes | `7 498×` |
-| 10 | Machines of the Isle of Nantes | `7 791×` | Paul-Louis Rossi | `7 318×` |
-| 11 | La Roche sur Yon | `6 620×` | Fouace | `7 118×` |
-| 12 | Lucy Schwob *(Claude Cahun)* | `6 569×` | Île de Nantes | `6 711×` |
-| 13 | Duchess of Brittany | `6 343×` | Tour Bretagne | `6 385×` |
-| 14 | Jean Graton | `6 009×` | **Johanna Rolland** | `6 230×` |
-| 15 | École des mines de Nantes | `5 678×` | Order of the Ladies of the Cord | `6 076×` |
-| *18* | ***Jean-Marc Ayrault*** *(rang 18)* | *`5 291×`* | *Timeline of Nantes* *(rang 18)* | *`5 738×`* |
+| 1 | **Nantes** | `17 194x` | **Nantes** | `14 066x` |
+| 2 | Passage Pommeraye | `9 006x` | Ile de Nantes | `8 276x` |
+| 3 | Alain Barbe-Torte | `9 006x` | Château des Ducs de Bretagne | `8 276x` |
+| 4 | Castle of the Dukes of Brittany | `9 006x` | Brittany (region) | `8 276x` |
+| 5 | Nantes cathedral | `9 006x` | West France | `7 851x` |
+| 6 | Théâtre Graslin | `8 874x` | Passage Pommeraye | `7 821x` |
+| 7 | Université de Nantes | `8 769x` | Coupes de France | `7 751x` |
+| 8 | Chronicle of Nantes | `8 768x` | Palais de la Bourse (Nantes) | `7 513x` |
+| 9 | Notre-Dame-des-Landes | `7 986x` | Cantons of Nantes | `7 498x` |
+| 10 | Machines of the Isle of Nantes | `7 791x` | Paul-Louis Rossi | `7 318x` |
+| 11 | La Roche sur Yon | `6 620x` | Fouace | `7 118x` |
+| 12 | Lucy Schwob *(Claude Cahun)* | `6 569x` | Île de Nantes | `6 711x` |
+| 13 | Duchess of Brittany | `6 343x` | Tour Bretagne | `6 385x` |
+| 14 | Jean Graton | `6 009x` | **Johanna Rolland** | `6 230x` |
+| 15 | École des mines de Nantes | `5 678x` | Order of the Ladies of the Cord | `6 076x` |
+| *18* | ***Jean-Marc Ayrault*** *(rang 18)* | *`5 291x`* | *Timeline of Nantes* *(rang 18)* | *`5 738x`* |
 
 ![Comparaison PPR brut vs Ratio PPR/PR — 2008](images/images_2008/04_ppr_vs_ratio.png)
 
 **Analyse :**
 - **PPR brut (même effet des années) :** en 2008, les années `2007` (#6), `2006` (#10), `2005` (#15) et `2004` (#19) polluaient aussi le PPR brut de Nantes avant de disparaître en 2018. Le noyau administratif (*Departments of France*, *Communes of France*, *Loire-Atlantique*, *Paris*, *Brittany*, *Pays de la Loire*) reste en revanche stable au fil des années.
-- **Un miroir de l'actualité politique et urbaine nantaise (PPR / PR) :**
+- **Actualité politique et urbaine nantaise (PPR / PR) :**
   - **Transition politique :** en 2008, le maire de Nantes **`Jean-Marc Ayrault`** (#18) figure dans le Top 20 du voisinage local ; en 2018, il a laissé place à **`Johanna Rolland`** (#14, élue en 2014).
   - **Actualité et aménagements :** en 2008 ressortent les *Machines of the Isle of Nantes* (#10, inaugurées en 2007), *Notre-Dame-des-Landes* (#9) et l'*École des mines de Nantes* (#15, devenue IMT Atlantique en 2017). En 2018, le renouvellement urbain et culturel fait apparaître l'*Île de Nantes* (#2 et #12), le *Palais de la Bourse* (#8), la *Tour Bretagne* (#13), la biennale *Estuaire* (#16) et l'*École de design Nantes Atlantique* (#19).
   - **Permanence patrimoniale :** deux emblèmes restent solidement ancrés au sommet sur toute la décennie : le **Château des Ducs de Bretagne** (#4 en 2008, #3 en 2018) et le **Passage Pommeraye** (#2 en 2008, #6 en 2018).

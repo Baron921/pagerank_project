@@ -43,7 +43,7 @@ def plot_benchmarks(bench_data: list[dict], out_dir: str):
     sp_ppr = iter_ppr[0] / iter_ppr
     eff_tot = (sp_tot / scale) * 100.0
 
-    # --- 1. Temps total décomposé + temps moyen par itération ---
+    # temps total décomposé + temps moyen par itération
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13, 5))
 
     w = 0.85
@@ -84,7 +84,7 @@ def plot_benchmarks(bench_data: list[dict], out_dir: str):
     plt.savefig(os.path.join(out_dir, "01_temps_decomposition.png"), dpi=200)
     plt.close()
 
-    # --- 2. Speedup réel vs idéal + Efficacité parallèle ---
+    # speedup réel vs idéal + Efficacité parallèle
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13, 5))
 
     ax1.plot(nodes, scale, "--", color="gray", linewidth=1.8, label="Speedup linéaire idéal")
@@ -125,12 +125,12 @@ def plot_rankings(top20_dir: str, out_dir: str, top_k: int = 10):
     ppr_rows = load_spark_csv(os.path.join(top20_dir, "top20_ppr"))
     ratio_rows = load_spark_csv(os.path.join(top20_dir, "top20_ratio"))
 
-    # Tri défensif au cas où l'ordre des lignes diffère
+    # tri défensif au cas où l'ordre des lignes diffère
     pr_rows.sort(key=lambda r: float(r["pr"]), reverse=True)
     ppr_rows.sort(key=lambda r: float(r["ppr"]), reverse=True)
     ratio_rows.sort(key=lambda r: float(r["ratio"]), reverse=True)
 
-    # --- 3. Top K PageRank classique ---
+    # top K PageRank classique
     pr_top = pr_rows[:top_k][::-1]
     pr_titles = [r["title"] for r in pr_top]
     pr_scores = np.array([float(r["pr"]) for r in pr_top]) * 1e3
@@ -150,7 +150,7 @@ def plot_rankings(top20_dir: str, out_dir: str, top_k: int = 10):
     plt.savefig(os.path.join(out_dir, "03_top10_pagerank.png"), dpi=200)
     plt.close()
 
-    # --- 4. PPR brut vs Ratio PPR/PR (hors rang #1 = seed pour la lisibilité) ---
+    # PPR brut vs Ratio PPR/PR
     global_hub_ids = {r["page_id"] for r in pr_rows}
 
     seed_ppr = ppr_rows[0]

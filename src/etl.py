@@ -41,7 +41,6 @@ def main():
     if args.sample < 1.0:
         raw = raw.sample(withReplacement=False, fraction=args.sample, seed=42)
 
-    # 1. Table légère des arêtes (uniquement des entiers 32 bits, lu en streaming sans cache RAM)
     edges = (
         raw.select(
             F.col("page_id_from").alias("src"),
@@ -51,7 +50,7 @@ def main():
     )
     edges.write.mode("overwrite").parquet(f"{args.output.rstrip('/')}/edges")
 
-    # 2. Dictionnaire des titres (sources + cibles, dédupliqué par page_id)
+    # dictionnaire des titres
     titles_from = raw.select(
         F.col("page_id_from").alias("page_id"),
         F.col("page_title_from").alias("title"),

@@ -1,5 +1,5 @@
-import argparse
 import time
+import argparse
 from pyspark import StorageLevel
 from pyspark.sql import SparkSession
 from pyspark.sql import functions as F
@@ -9,11 +9,11 @@ def build_spark(num_partitions: int) -> SparkSession:
     return (
         SparkSession.builder
         .appName("Wikipedia-PageRank-PPR")
-        # Nombre fixe de partitions pour le co-partitionnement
+        # nombre fixe de partitions pour le co-partitionnement
         .config("spark.sql.shuffle.partitions", str(num_partitions))
-        # Désactiver AQE pour empêcher la fusion dynamique de partitions (casserait le co-partitionnement)
+        # désactiver AQE pour empêcher la fusion dynamique de partitions (casserait le co-partitionnement)
         .config("spark.sql.adaptive.enabled", "false")
-        # Désactiver le BroadcastJoin pour garantir un SortMergeJoin co-partitionné
+        # désactiver le BroadcastJoin pour garantir un SortMergeJoin co-partitionné
         .config("spark.sql.autoBroadcastJoinThreshold", "-1")
         .getOrCreate()
     )
@@ -31,14 +31,14 @@ def prepare_graph(edges_df, num_partitions: int):
 
     out_deg = edges_df.groupBy("src").agg(F.count("dst").alias("out_deg"))
 
-    # Table statique des liens : partitionnée par 'src' en P partitions
+    # table statique des liens : partitionnée par 'src' en P partitions
     links = (
         edges_df.join(out_deg, on="src", how="inner")
         .repartition(num_partitions, "src")
         .persist(StorageLevel.MEMORY_AND_DISK)
     )
 
-    # Table statique des nœuds : partitionnée par 'page_id' en P partitions
+    # table statique des nœuds : partitionnée par 'page_id' en P partitions
     nodes_meta = (
         all_nodes.join(out_deg, all_nodes.page_id == out_deg.src, how="left")
         .select(
@@ -49,7 +49,7 @@ def prepare_graph(edges_df, num_partitions: int):
         .persist(StorageLevel.MEMORY_AND_DISK)
     )
 
-    # Forcer la matérialisation du cache avant de lancer les chronos d'itérations
+    # forcer la matérialisation du cache avant de lancer les chronos d'itérations
     num_edges = links.count()
     num_nodes = nodes_meta.count()
     prep_time = time.time() - t0
@@ -93,14 +93,13 @@ def run_pagerank(
     for i in range(num_iters):
         t_iter = time.time()
 
-        # Masse D des nœuds pendants (sans lien sortant)
         dangling_sum = (
             ranks.filter(F.col("is_dangling"))
             .agg(F.coalesce(F.sum("rank"), F.lit(0.0)))
             .collect()[0][0]
         )
 
-        # Jointure links (src) + ranks (page_id) -> 0 Shuffle
+        # jointure links (src) + ranks (page_id) -> 0 Shuffle
         # groupBy(dst) -> 1 seul Shuffle (Exchange)
         contribs = (
             links.join(ranks, links.src == ranks.page_id, how="inner")
@@ -112,7 +111,7 @@ def run_pagerank(
             .agg(F.sum("contrib").alias("sum_contrib"))
         )
 
-        # Jointure base_nodes (page_id) + contribs (page_id) -> 0 Shuffle
+        # jointure base_nodes (page_id) + contribs (page_id) -> 0 Shuffle
         new_ranks = (
             base_nodes.join(contribs, on="page_id", how="left")
             .select(
@@ -184,12 +183,12 @@ def main():
     links, nodes_meta, N, E, prep_time = prepare_graph(edges_df, args.partitions)
     print(f"Graphe prêt : N = {N:,} pages | E = {E:,} liens | Préparation = {prep_time:.2f} s")
 
-    # Vérifier que la page seed existe bien dans le graphe
+    # vérification de l'existence que la page seed bien dans le graphe
     seed_exists = nodes_meta.filter(F.col("page_id") == args.seed_id).count() > 0
     if not seed_exists:
         print(f"ATTENTION : La page seed_id={args.seed_id} n'existe pas dans ce sous-graphe !")
 
-    # 1. PageRank classique
+    # pageRank classique
     print("\n>>> Calcul du PageRank classique...")
     pr_df, pr_stats = run_pagerank(
         links, nodes_meta, N, args.partitions,
@@ -197,7 +196,7 @@ def main():
     )
     pr_df = pr_df.withColumnRenamed("rank", "pr").persist(StorageLevel.MEMORY_AND_DISK)
 
-    # 2. PageRank personnalisé (PPR) depuis Nantes
+    # pageRank personnalisé (PPR) depuis Nantes
     print(f"\n>>> Calcul du PageRank personnalisé (seed_id={args.seed_id})...")
     ppr_df, ppr_stats = run_pagerank(
         links, nodes_meta, N, args.partitions,
@@ -205,7 +204,7 @@ def main():
     )
     ppr_df = ppr_df.withColumnRenamed("rank", "ppr").persist(StorageLevel.MEMORY_AND_DISK)
 
-    # 3. Top 20 PR, PPR et Ratio PPR / PR
+    # top 20 PR, PPR et Ratio PPR / PR
     top20_pr = (
         pr_df.orderBy(F.desc("pr"))
         .limit(20)
@@ -239,7 +238,7 @@ def main():
         ["ratio", "ppr", "pr"],
     )
 
-    # Résumé des temps pour le README
+    # résumé des temps pour le README
     print("\n================ RÉSUMÉ DES BENCHMARKS ================")
     print(f"Nœuds (N)              : {N:,}")
     print(f"Liens (E)              : {E:,}")

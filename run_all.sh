@@ -9,7 +9,7 @@
 # ==============================================================================
 set -euo pipefail
 
-# --- Sélection de l'instantané (2018 par défaut) ------------------------------
+# sélection de l'instantané (2018 par défaut)
 YEAR="${1:-2018}"
 
 PROJECT_ID="pagerank-flo-2026"
@@ -51,18 +51,18 @@ case "${YEAR}" in
     ;;
 esac
 
-# Dossiers locaux (relatifs à la racine du projet)
+# dossiers locaux
 LOG_DIR="logs"
 EXPORT_DIR="export_pagerank"
 
-# Détection automatique de l'interpréteur Python (venv prioritaire)
+# détection automatique de l'interpréteur Python
 if [[ -x "./venv/bin/python" ]]; then
   PYTHON_BIN="./venv/bin/python"
 else
   PYTHON_BIN="python3"
 fi
 
-# --- Gestion propre du nettoyage en cas d'interruption (Ctrl+C / erreur) ------
+# gestion en cas d'interruption
 ACTIVE_CLUSTER=""
 cleanup() {
   if [[ -n "${ACTIVE_CLUSTER}" ]]; then
@@ -140,7 +140,7 @@ for N in "${NODES_LIST[@]}"; do
     --num-workers="${N}" \
     --max-idle="${MAX_IDLE}"
 
-  # Exécuter l'ETL une seule fois sur le premier cluster si nécessaire
+  # exécution de l'ETL une seule fois sur le premier cluster si nécessaire
   if [[ "${NEED_ETL}" == "true" ]]; then
     echo ">>> [${YEAR} | ${N} nœuds] Lancement de l'ETL vers ${PARQUET_GCS}..."
     gcloud dataproc jobs submit pyspark "${BUCKET}/scripts/etl.py" \
